@@ -33,7 +33,7 @@ dependencies {
     implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.12.0")
 
     implementation("com.azure:azure-identity:1.19.1")
-    implementation("com.microsoft.graph:microsoft-graph:6.75.0")
+    implementation("com.microsoft.graph:microsoft-graph:6.76.0")
 
     implementation("net.logstash.logback:logstash-logback-encoder:8.1")
 
