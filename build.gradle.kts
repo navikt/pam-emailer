@@ -33,7 +33,7 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
     implementation("net.javacrumbs.shedlock:shedlock-spring:7.12.0")
-    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.7.0")
+    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.12.0")
 
     implementation("com.azure:azure-identity:1.18.4")
     implementation("com.microsoft.graph:microsoft-graph:6.75.0")
