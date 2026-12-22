@@ -49,6 +49,9 @@ class EmailServiceAzure(private val aadProperties: AzureADProperties) {
             .build()
     )
 
+    private val userPrincipal: String
+        get() = aadProperties.userPrincipal.orEmpty()
+
     fun deleteAllEmailsInAccount() {
         val totalEmailCount = getTotalEmailCount()
 
@@ -60,14 +63,15 @@ class EmailServiceAzure(private val aadProperties: AzureADProperties) {
 
         var deletedEmailsCount = 0
         while (true) {
-            val emails = getEmails()
+            val emailIds = getEmails().mapNotNull { it.id }
 
-            if (emails.size == 0) {
+            // Stop if nothing can be deleted, otherwise the same batch would be fetched forever
+            if (emailIds.isEmpty()) {
                 return
             }
 
-            emails.forEach { email ->
-                deleteEmail(email.id)
+            emailIds.forEach { emailId ->
+                deleteEmail(emailId)
                 deletedEmailsCount++
             }
 
@@ -76,31 +80,35 @@ class EmailServiceAzure(private val aadProperties: AzureADProperties) {
     }
 
     private fun getTotalEmailCount() = graphClient.users()
-        .byUserId(aadProperties.userPrincipal)
+        .byUserId(userPrincipal)
         .mailFolders()
         .get()
-        .value
-        .sumOf { it.totalItemCount }
+        ?.value
+        .orEmpty()
+        .sumOf { it.totalItemCount ?: 0 }
 
     private fun getEmails() =
         graphClient.users()
-            .byUserId(aadProperties.userPrincipal)
+            .byUserId(userPrincipal)
             .messages()[{ requestConfiguration: MessagesRequestBuilder.GetRequestConfiguration ->
-            requestConfiguration.queryParameters.select = arrayOf("id")
-            requestConfiguration.queryParameters.top = 100
+            requestConfiguration.queryParameters?.apply {
+                select = arrayOf("id")
+                top = 100
+            }
         }]
-            .value
+            ?.value
+            .orEmpty()
 
     private fun deleteEmail(emailId: String) {
         try {
             graphClient.users()
-                .byUserId(aadProperties.userPrincipal)
+                .byUserId(userPrincipal)
                 .messages()
                 .byMessageId(emailId)
                 .permanentDelete()
                 .post()
         } catch (e: ODataError) {
-            LOG.error("Failed to delete email with id $emailId. Response code ${e.responseStatusCode}. Code: ${e.error.code}. Message ${e.message}.", e)
+            LOG.error("Failed to delete email with id $emailId. Response code ${e.responseStatusCode}. Code: ${e.error?.code}. Message ${e.message}.", e)
             throw e
         } catch (e: Exception) {
             LOG.error("Failed to delete email with $emailId. Unknown exception.", e)
@@ -113,12 +121,12 @@ class EmailServiceAzure(private val aadProperties: AzureADProperties) {
 
         try {
             graphClient.users()
-                .byUserId(aadProperties.userPrincipal)
+                .byUserId(userPrincipal)
                 .sendMail()
                 .post(emailRequestBody)
 
         } catch (e: ODataError) {
-            LOG.warn(secureLogsMarker, "Failed to send email with $id. Response code ${e.responseStatusCode}. Code: ${e.error.code}. Message ${e.message}.", e)
+            LOG.warn(secureLogsMarker, "Failed to send email with $id. Response code ${e.responseStatusCode}. Code: ${e.error?.code}. Message ${e.message}.", e)
 
             throw SendMailException(message = "Failed to send email with $id", status = HttpStatus.valueOf(e.responseStatusCode))
         } catch (e: Exception) {
@@ -136,7 +144,7 @@ class EmailServiceAzure(private val aadProperties: AzureADProperties) {
         try {
             // A custom response handler makes the SDK skip its own status check, so we must check it ourselves
             graphClient.users()
-                .byUserId(aadProperties.userPrincipal)
+                .byUserId(userPrincipal)
                 .sendMail()
                 .post(emailRequestBody) {
                     it.options.add(ResponseHandlerOption().apply {
