@@ -55,3 +55,6 @@ updates:
       docker:
         patterns:
           - "*"
+    ignore:
+      - dependency-name: "*jre"
+        versions: [">= 26, < 29", ">= 30, < 33"]
