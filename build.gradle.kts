@@ -47,6 +47,15 @@ dependencies {
     testImplementation("com.ninja-squad:springmockk:4.0.2")
     testImplementation("io.mockk:mockk:1.14.13")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Pins vulnerable transitive dependencies to patched versions.
+    // Dependabot only updates direct dependencies, so review these manually and
+    // remove each pin once the upstream library ships a fixed version.
+    constraints {
+        implementation("com.google.guava:guava:33.8.0-jre") {
+            because("Transitive via com.microsoft.graph:microsoft-graph -> com.auth0:jwks-rsa (CVE-2026-102554)")
+        }
+    }
 }
 
 kotlin {
