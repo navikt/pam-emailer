@@ -31,6 +31,9 @@ updates:
       kotlin:
         patterns:
           - "org.jetbrains.kotlin*"
+          # kotlin("jvm") / kotlin("plugin.spring") rapporteres som "jvm" / "plugin.spring"
+          - "jvm"
+          - "plugin.*"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
