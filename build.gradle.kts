@@ -29,7 +29,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
-    implementation("net.javacrumbs.shedlock:shedlock-spring:7.12.0")
+    implementation("net.javacrumbs.shedlock:shedlock-spring:7.13.0")
     implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.12.0")
 
     implementation("com.azure:azure-identity:1.19.1")
